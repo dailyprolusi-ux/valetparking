@@ -1,0 +1,98 @@
+{
+  "entities": {
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "Kendaraan yang sedang atau pernah diparkir",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Ticket ID / Document ID" },
+        "ownerName": { "type": "string", "description": "Nama pemilik kendaraan", "maxLength": 100 },
+        "plateNumber": { "type": "string", "description": "Nomor plat kendaraan", "maxLength": 20 },
+        "brand": { "type": "string", "description": "Merek/Ciri mobil", "maxLength": 100 },
+        "vehicleType": { "type": "string", "enum": ["Sedan", "SUV / MPV", "Minibus", "Lainnya"], "description": "Jenis kendaraan" },
+        "slot": { "type": "number", "description": "Nomor slot parkir" },
+        "checkInTime": { "type": "string", "format": "date-time", "description": "Waktu masuk" },
+        "checkOutTime": { "type": "string", "format": "date-time", "description": "Waktu keluar" },
+        "status": { "type": "string", "enum": ["active", "completed"], "description": "Status parkir" },
+        "staffId": { "type": "string", "description": "UID petugas yang menerima" },
+        "staffName": { "type": "string", "description": "Nama petugas yang menerima" },
+        "driverId": { "type": "string", "description": "ID driver valet yang memarkirkan" },
+        "driverName": { "type": "string", "description": "Nama driver valet yang memarkirkan" },
+        "checkOutStaffId": { "type": "string", "description": "UID petugas yang memproses keluar" },
+        "checkOutStaffName": { "type": "string", "description": "Nama petugas yang memproses keluar" },
+        "notes": { "type": "string", "description": "Catatan kondisi/kunci", "maxLength": 300 }
+      },
+      "required": ["ownerName", "plateNumber", "slot", "checkInTime", "status"]
+    },
+    "Staff": {
+      "title": "Staff",
+      "description": "Petugas Valet",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "staff"] },
+        "email": { "type": "string" }
+      },
+      "required": ["uid", "name", "role"]
+    },
+    "Driver": {
+      "title": "Driver",
+      "description": "Driver Valet yang bertugas",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "status": { "type": "string", "enum": ["available", "on-duty", "off"] }
+      },
+      "required": ["name", "phone", "status"]
+    },
+    "DutySchedule": {
+      "title": "DutySchedule",
+      "description": "Jadwal Piket Petugas dan Driver",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string", "description": "YYYY-MM-DD" },
+        "shift": { "type": "string", "enum": ["Pagi", "Siang", "Malam", "Full Day"] },
+        "staffIds": { "type": "array", "items": { "type": "string" } },
+        "driverIds": { "type": "array", "items": { "type": "string" } },
+        "note": { "type": "string" }
+      },
+      "required": ["date", "shift", "staffIds", "driverIds"]
+    },
+    "Config": {
+      "title": "Config",
+      "description": "Konfigurasi Sistem",
+      "type": "object",
+      "properties": {
+        "totalSlots": { "type": "number", "description": "Total kapasitas parkir" },
+        "locationName": { "type": "string", "description": "Nama lokasi pada tiket dan header" },
+        "ticketFooter": { "type": "string", "description": "Catatan kaki pada tiket parkir" }
+      }
+    }
+  },
+  "firestore": {
+    "vehicles": {
+      "schema": "Vehicle",
+      "description": "Koleksi data parkir aktif dan riwayat"
+    },
+    "staff": {
+      "schema": "Staff",
+      "description": "Data petugas valet"
+    },
+    "drivers": {
+      "schema": "Driver",
+      "description": "Koleksi data driver valet"
+    },
+    "schedules": {
+      "schema": "DutySchedule",
+      "description": "Koleksi jadwal piket"
+    },
+    "config": {
+      "schema": "Config",
+      "description": "Pengaturan sistem"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Valet Parking Kanwil Kemenkum Kalsel",
+  "description": "Sistem manajemen parkir valet digital untuk lingkungan Kantor Wilayah Kementerian Hukum Kalimantan Selatan dengan QR Code & Real-time Slot Tracking.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": []
+}

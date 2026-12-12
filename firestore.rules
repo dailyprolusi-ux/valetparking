@@ -1,0 +1,100 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        ((request.auth.token.email == "daily.prolusi@gmail.com" && request.auth.token.email_verified == true) ||
+         (request.auth.token.email == "admin@valet.local") ||
+         get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.role == 'admin');
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+    
+    function isValidVehicle(data) {
+      return data.ownerName is string && data.ownerName.size() > 0 && data.ownerName.size() < 100 &&
+             data.plateNumber is string && data.plateNumber.size() > 0 && data.plateNumber.size() < 20 &&
+             data.slot is number && data.slot > 0 &&
+             data.status in ['active', 'completed'];
+    }
+
+    function isValidStaff(data) {
+      return data.uid is string && data.name is string && data.name.size() > 0 &&
+             data.role in ['admin', 'staff'];
+    }
+
+    function isValidDriver(data) {
+      return data.name is string && data.name.size() > 0 &&
+             data.phone is string && data.phone.size() > 0 &&
+             data.status in ['available', 'on-duty', 'off'];
+    }
+
+    function isValidSchedule(data) {
+      return data.date is string && data.date.matches("^\\d{4}-\\d{2}-\\d{2}$") &&
+             data.shift in ['Pagi', 'Siang', 'Malam', 'Full Day'] &&
+             data.staffIds is list && data.driverIds is list;
+    }
+
+    // ===============================================================
+    // Collection Matches
+    // ===============================================================
+
+    // Vehicles
+    match /vehicles/{vehicleId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidVehicle(request.resource.data);
+      allow update: if isAuthenticated() && isValidVehicle(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Staff
+    match /staff/{staffId} {
+      allow read: if isAuthenticated();
+      
+      // On create: self can create if role is staff, or admin can create anything
+      allow create: if isAuthenticated() && isValidStaff(request.resource.data) && 
+                    ((isOwner(staffId) && request.resource.data.role == 'staff') || isAdmin());
+      
+      // On update: self can update but role must remain same, or admin can update anything
+      allow update: if isAuthenticated() && isValidStaff(request.resource.data) && 
+                    ((isOwner(staffId) && request.resource.data.role == resource.data.role) || isAdmin());
+      
+      allow delete: if isAdmin();
+    }
+
+    // Drivers
+    match /drivers/{driverId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Schedules
+    match /schedules/{scheduleId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Config
+    match /config/{configId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+  }
+}
